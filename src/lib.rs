@@ -1,0 +1,295 @@
+//! Langton Ant Simulator
+//! Callie Reimann 2026
+
+use std::thread::sleep;
+use std::time::Duration;
+
+const MAX_ROWS: usize = 11;
+const MAX_COLS: usize = 11;
+const MAX_ANTS: usize = 1; //wish i could have managed multi-ant 
+const MAX_COLOR: usize = 7;
+
+#[derive(Debug, Clone)]
+pub enum Direction {
+    Up,
+    Left,
+    Down,
+    Right,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AntError {
+    InvalidMove { instruction: char },
+}
+
+#[derive(Debug, Clone)]
+pub struct Ant {
+    row: usize,
+    col: usize,
+    direction: Direction,
+}
+
+impl Ant {
+    pub fn new(row: usize, col: usize, direction: Direction) -> Self {
+        Ant {
+            row,
+            col,
+            direction,
+        }
+    }
+
+    pub fn location(&self) -> (usize, usize, Direction) {
+        (self.row, self.col, self.direction.clone())
+    }
+
+    pub fn turnclock(&mut self) {
+        match self.direction {
+            Direction::Up => self.direction = Direction::Right,
+            Direction::Right => self.direction = Direction::Down,
+            Direction::Down => self.direction = Direction::Left,
+            Direction::Left => self.direction = Direction::Up,
+        }
+    }
+
+    pub fn turncounter(&mut self) {
+        match self.direction {
+            Direction::Up => self.direction = Direction::Left,
+            Direction::Right => self.direction = Direction::Up,
+            Direction::Down => self.direction = Direction::Right,
+            Direction::Left => self.direction = Direction::Down,
+        }
+    }
+
+    pub fn rotate(&mut self, rule: char) -> Result<(), AntError> {
+        match rule {
+            'r' => self.turnclock(),
+            'l' => self.turncounter(),
+            'f' => return Ok(()),
+            _ => return Err(AntError::InvalidMove { instruction: rule }),
+        }
+        Ok(())
+    }
+}
+
+///This errortype is based on the ChompError from the chomp assignment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BoardError {
+    /// Board dimensions are zero or exceed the supported limits.
+    InvalidSize {
+        /// The requested number of rows.
+        rows: usize,
+        /// The requested number of columns.
+        cols: usize,
+    },
+    /// An ant is being placed outside of the board,
+    /// Or the color of a tile outside the board has been requested.
+    OutOfBounds {
+        /// The requested row, starting from zero.
+        row: usize,
+        /// The requested column, starting from zero.
+        col: usize,
+    },
+    /// The pattern is either too long or too short.
+    InvalidPattern {
+        /// The requested pattern
+        patternlength: usize,
+    },
+    /// A color has been requested that is either larger than MAX_COLOR
+    /// or is just too large for the board's current colorlist.
+    ColorBounds {
+        color: usize,
+    },
+    InvalidInstruction {
+        instruction: char,
+    },
+}
+
+impl From<AntError> for BoardError {
+    fn from(item: AntError) -> Self {
+        match item {
+            AntError::InvalidMove { instruction: c } => {
+                BoardError::InvalidInstruction { instruction: c }
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct AntBoard {
+    rows: usize,
+    cols: usize,
+    board: [[usize; MAX_ROWS]; MAX_COLS],
+    pub colors: usize,
+    pattern: String,
+    ants: [Option<Ant>; MAX_ANTS],
+}
+
+impl AntBoard {
+    pub fn new(rows: usize, cols: usize, pattern: String) -> Result<Self, BoardError> {
+        let colors = pattern.chars().count();
+        if rows > MAX_ROWS || cols > MAX_COLS || rows == 0 || cols == 0 {
+            return Err(BoardError::InvalidSize { rows, cols });
+        }
+        if colors > MAX_COLOR || colors == 0 {
+            return Err(BoardError::InvalidPattern {
+                patternlength: colors,
+            });
+        }
+        let board = [[0; MAX_ROWS]; MAX_COLS];
+        let ants: [Option<Ant>; MAX_ANTS] = [None; MAX_ANTS];
+        Ok(AntBoard {
+            rows,
+            cols,
+            board,
+            colors,
+            pattern: pattern.to_lowercase(),
+            ants,
+        })
+    }
+
+    /// This moves the chosen tile one step forward in the color cycle.
+    /// If it reaches the end, it loops back to white.
+    /// The order is always fixed:
+    /// White -> Black -> Red -> Yellow -> Green -> Blue -> Purple
+    fn tile_cycle(&mut self, row: usize, col: usize) -> Result<(), BoardError> {
+        if row > self.rows || col > self.cols {
+            return Err(BoardError::OutOfBounds { row, col });
+        }
+        self.board[col][row] = (self.board[col][row] + 1) % self.colors;
+        Ok(())
+    }
+    /// This adds an ant to the board at the desired location
+    /// If the location is invalid, the board will respond with an error.
+    /// Note: Ants are allowed to occupy the same square. This doesn't cause any
+    /// problems, because the ants take turns making their moves. No race conditions
+    /// will occur.
+    pub fn add_ant(
+        &mut self,
+        row: usize,
+        col: usize,
+        dir: Option<Direction>,
+    ) -> Result<(), BoardError> {
+        let direction = match dir {
+            None => Direction::Up,
+            Some(d) => d,
+        };
+        if row > self.rows || col > self.cols {
+            return Err(BoardError::OutOfBounds { row, col });
+        }
+        for antindex in 0..self.ants.len() {
+            //calming down the borrowchecker
+            let ant = &mut self.ants[antindex];
+            if ant.is_none() {
+                *ant = Some(Ant {
+                    row,
+                    col,
+                    direction,
+                });
+                break;
+            }
+        }
+        self.print();
+        Ok(())
+    }
+
+    fn get_color(&self, row: usize, col: usize) -> Result<usize, BoardError> {
+        if row > self.rows || col > self.cols {
+            return Err(BoardError::OutOfBounds { row, col });
+        }
+        Ok(self.board[col][row])
+    }
+
+    fn get_rule(&self, color: usize) -> Result<char, BoardError> {
+        match self.pattern.chars().nth(color) {
+            Some(a) => Ok(a),
+            None => Err(BoardError::ColorBounds { color }),
+        }
+    }
+
+    ///The steps that the ant follows are:
+    /// Move to a new square
+    /// Change direction according to the new square's current color
+    /// Cycle the square's color by one phase.
+    /// This function can return an error since it calls other functions that can error.
+    fn ant_move(&mut self, ant: &mut Ant) -> Result<(), BoardError> {
+        match ant.direction {
+            Direction::Right => ant.col = (ant.col + 1) % self.cols,
+            Direction::Up => ant.row = (ant.row + (self.rows - 1)) % self.rows,
+            Direction::Left => ant.col = (ant.col + (self.cols - 1)) % self.cols,
+            Direction::Down => ant.row = (ant.row + 1) % self.rows,
+        }
+        let rule = self.get_rule(self.get_color(ant.row, ant.col)?)?;
+        ant.rotate(rule)?;
+        self.tile_cycle(ant.row, ant.col)?;
+        Ok(())
+    }
+
+    /// This function is the main game loop
+    /// If there was more than one ant, it would go through each ant
+    /// Make each of them move according to their current direction, and change the tiles
+    /// Then print out a new iteration of the board to the user.
+    /// It still does that, but now there's only one ant.
+    pub fn step(&mut self) -> Result<(), BoardError> {
+        for a in 0..self.ants.len() {
+            let mut ant = self.ants[a].clone();
+            match ant {
+                None => continue,
+                Some(ref mut a) => {
+                    self.ant_move(a)?;
+                }
+            }
+            self.ants[a] = ant;
+        }
+        self.print();
+        Ok(())
+    }
+
+    pub fn gameloop(&mut self, steps: usize, interval: Duration) -> Result<(), BoardError> {
+        for _ in 0..steps {
+            self.step()?;
+            sleep(interval);
+        }
+        Ok(())
+    }
+
+    pub fn print(&self) {
+        let mut output = String::from("");
+        for r in 0..self.rows {
+            'cols: for c in 0..self.cols {
+                for a in 0..self.ants.len() {
+                    match self.ants[a] {
+                        None => continue,
+                        Some(ref ant) => {
+                            if ant.row == r && ant.col == c {
+                                match ant.direction {
+                                    //left and right need two codepoints
+                                    //but up and down only need one
+                                    // unicode is. a system that sure does exist.
+                                    Direction::Up => output.push('🔼'),
+                                    Direction::Right => output.push_str("▶️ "),
+                                    Direction::Down => output.push('🔽'),
+                                    Direction::Left => output.push_str("◀️ "),
+                                }
+                                continue 'cols;
+                            }
+                        }
+                    }
+                }
+                match self.board[c][r] {
+                    0 => output.push('⬜'),
+                    1 => output.push('⬛'),
+                    2 => output.push('🟥'),
+                    6 => output.push('🟨'),
+                    4 => output.push('🟩'),
+                    5 => output.push('🟦'),
+                    3 => output.push('🟪'),
+                    _ => todo!(),
+                }
+            }
+            output.push('\n');
+        }
+        //Credit for this line: minghan at https://stackoverflow.com/questions/34837011/
+        print!("{}[2J", 27 as char);
+        println!("{}", output);
+    }
+}
