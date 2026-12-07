@@ -4,8 +4,8 @@
 use std::thread::sleep;
 use std::time::Duration;
 
-const MAX_ROWS: usize = 11;
-const MAX_COLS: usize = 11;
+const MAX_ROWS: usize = 20;
+const MAX_COLS: usize = 20;
 const MAX_ANTS: usize = 1; //wish i could have managed multi-ant 
 const MAX_COLOR: usize = 7;
 
@@ -19,6 +19,10 @@ pub enum Direction {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AntError {
+    /// An instruction has managed to get sent to this ant
+    /// which isn't "r", "l", or "f".
+    /// This is genuinely impossible, but we need it as a
+    /// just-in-case for the Match statement.
     InvalidMove { instruction: char },
 }
 
@@ -96,12 +100,9 @@ pub enum BoardError {
     },
     /// A color has been requested that is either larger than MAX_COLOR
     /// or is just too large for the board's current colorlist.
-    ColorBounds {
-        color: usize,
-    },
-    InvalidInstruction {
-        instruction: char,
-    },
+    ColorBounds { color: usize },
+    /// An instruction has been used that isn't R, L, or F.
+    InvalidInstruction { instruction: char },
 }
 
 impl From<AntError> for BoardError {
@@ -152,7 +153,7 @@ impl AntBoard {
     /// The order is always fixed:
     /// White -> Black -> Red -> Yellow -> Green -> Blue -> Purple
     fn tile_cycle(&mut self, row: usize, col: usize) -> Result<(), BoardError> {
-        if row > self.rows || col > self.cols {
+        if row >= self.rows || col >= self.cols {
             return Err(BoardError::OutOfBounds { row, col });
         }
         self.board[col][row] = (self.board[col][row] + 1) % self.colors;
@@ -173,7 +174,7 @@ impl AntBoard {
             None => Direction::Up,
             Some(d) => d,
         };
-        if row > self.rows || col > self.cols {
+        if row >= self.rows || col >= self.cols {
             return Err(BoardError::OutOfBounds { row, col });
         }
         for antindex in 0..self.ants.len() {
@@ -193,7 +194,7 @@ impl AntBoard {
     }
 
     fn get_color(&self, row: usize, col: usize) -> Result<usize, BoardError> {
-        if row > self.rows || col > self.cols {
+        if row >= self.rows || col >= self.cols {
             return Err(BoardError::OutOfBounds { row, col });
         }
         Ok(self.board[col][row])
@@ -245,6 +246,8 @@ impl AntBoard {
     }
 
     pub fn gameloop(&mut self, steps: usize, interval: Duration) -> Result<(), BoardError> {
+        //Credit for this line: minghan at https://stackoverflow.com/questions/34837011/
+        print!("{}[2J", 27 as char);
         for _ in 0..steps {
             self.step()?;
             sleep(interval);
@@ -288,8 +291,7 @@ impl AntBoard {
             }
             output.push('\n');
         }
-        //Credit for this line: minghan at https://stackoverflow.com/questions/34837011/
-        print!("{}[2J", 27 as char);
+        
         println!("{}", output);
     }
 }
