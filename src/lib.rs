@@ -26,6 +26,8 @@ pub enum AntError {
     InvalidMove { instruction: char },
 }
 
+/// Basic Ant type. Each ant keeps track of only its own position and facing.
+/// All the rules of the simulation are kept in the board. 
 #[derive(Debug, Clone)]
 pub struct Ant {
     row: usize,
@@ -34,19 +36,14 @@ pub struct Ant {
 }
 
 impl Ant {
-    pub fn new(row: usize, col: usize, direction: Direction) -> Self {
-        Ant {
-            row,
-            col,
-            direction,
-        }
-    }
-
+    /// This function queries the ant and returns its parameters
+    /// It always works, because these parameters always have values.
+    /// This does not panic, and does not return errors. 
     pub fn location(&self) -> (usize, usize, Direction) {
         (self.row, self.col, self.direction.clone())
     }
 
-    pub fn turnclock(&mut self) {
+    fn turnclock(&mut self) {
         match self.direction {
             Direction::Up => self.direction = Direction::Right,
             Direction::Right => self.direction = Direction::Down,
@@ -55,7 +52,7 @@ impl Ant {
         }
     }
 
-    pub fn turncounter(&mut self) {
+    fn turncounter(&mut self) {
         match self.direction {
             Direction::Up => self.direction = Direction::Left,
             Direction::Right => self.direction = Direction::Up,
@@ -64,6 +61,14 @@ impl Ant {
         }
     }
 
+    /// This function takes a character as input and uses it 
+    /// to tell the ant whether to turn clockwise or counterclockwise.
+    /// It also accepts the character 'f' for 'forward', which 
+    /// makes it not rotate at all. 
+    /// # Errors:
+    /// If a character other than "r, l, f" is submitted, this 
+    /// will return an AntError::InvalidMove. 
+    /// This will never panic. 
     pub fn rotate(&mut self, rule: char) -> Result<(), AntError> {
         match rule {
             'r' => self.turnclock(),
@@ -115,6 +120,9 @@ impl From<AntError> for BoardError {
     }
 }
 
+
+/// Attribution: While I did change this significantly,
+/// The basic structure is taken from ChompError by Bart Massey
 impl std::fmt::Display for BoardError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -140,6 +148,14 @@ impl std::fmt::Display for BoardError {
     }
 }
 
+
+
+/// An Ant Board. 
+/// This is used to run the Langton's Ant simulation. 
+/// While it has the ability to simulate multiple ants, 
+/// the printing function doesn't have a way of representing
+/// more than one ant on a given square, and so I have set
+/// the maximum ant value to 1. 
 #[derive(Debug, Clone)]
 pub struct AntBoard {
     rows: usize,
@@ -151,6 +167,17 @@ pub struct AntBoard {
 }
 
 impl AntBoard {
+    /// Make a new Ant Board, with the given size and pattern. 
+    /// All squares start as white, and will change according to the 
+    /// length of the pattern as the ant moves. 
+    /// 
+    /// # Errors 
+    /// Returns BoardError::InvalidSize if the rows or cols exceed 1..MAX_ROWS 
+    /// and 1..MAX_COLS respectively. Currently, those constants are each equal to 20. 
+    /// Returns BoardError::InvalidPattern if the pattern is too long, or empty. 
+    /// The current maximum pattern length is 7. NOTE: This function will allow you
+    /// to input invalid patterns! The part of the code that produces an error 
+    /// is inside of Ant::Rotate. 
     pub fn new(rows: usize, cols: usize, pattern: String) -> Result<Self, BoardError> {
         let colors = pattern.chars().count();
         if rows > MAX_ROWS || cols > MAX_COLS || rows == 0 || cols == 0 {

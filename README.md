@@ -130,3 +130,11 @@ Please note: The reason why the right and left arrows have that space when print
 
 I had a lot of problems wrestling with the borrow checker at first. I'm so used to saying "for every row in this, for every column in this" due to Python, and Rust is fine with that up until the moment you try to mutate it, since it's already borrowed into the for-loop structure. In general, getting the rows and columns working right was the majority of my issue with this system - I did all my testing at first with square boards, which meant that I was completely oblivious to the fact that it would swap the height and width, and separately the ants were having their row and column swapped. Both of these swaps together meant that the ants looked like they were going to the right place, on a square board, but once I tested it with a board of width 20 and height 1, the issue became immediately apparent, as the ants were being placed out of bounds and throwing errors. 
 
+Also, at first I wanted to represent the colors of the board using an enum, but when I realized that I'd have to manually go through each step just like the "direction -> direction" logic, I decided against it. So now the colors are just a number that gets matched against.
+
+While there weren't any groundbreaking things I learned while working on this project, I feel a lot more comfortable with Rust now that I've had the opportunity to play around with it like this. I now feel pretty sure that for most purposes, if there's something that I need to get done, I could think of a way to do it in Rust without too much issue. After a while, it started to feel almost intuitive,  
+
+-----------------------------------------------------
+
+
+
