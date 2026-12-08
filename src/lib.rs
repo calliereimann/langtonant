@@ -115,6 +115,31 @@ impl From<AntError> for BoardError {
     }
 }
 
+impl std::fmt::Display for BoardError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidSize { rows, cols } => {
+                write!(f, "invalid board size: {rows} rows, {cols} columns")
+            }
+            Self::OutOfBounds { row, col } => {
+                write!(
+                    f,
+                    "attempted to view tile at position ({row}, {col}): this is outside the confines of the board."
+                )
+            }
+            Self::InvalidPattern { patternlength } => {
+                write!(f, "invalid pattern length: {patternlength}: the pattern must be between 1 and {MAX_COLOR} symbols long.")
+            }
+            Self::ColorBounds { color} => {
+                write!(f, "an error has occurred: attempted to access color index {color} despite being invalid.")
+            }
+            Self::InvalidInstruction {instruction} => {
+                write!(f, "the character '{instruction}' was given as an instruction. this is not a valid option.")
+            }
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct AntBoard {
     rows: usize,
