@@ -180,7 +180,9 @@ impl AntBoard {
     /// Returns BoardError::InvalidPattern if the pattern is too long, or empty. 
     /// The current maximum pattern length is 7. NOTE: This function will allow you
     /// to input invalid patterns! The part of the code that produces an error 
-    /// is inside of Ant::Rotate. 
+    /// for invalid patterns is inside of Ant::Rotate.
+    /// However, it should be the case that the getpattern command
+    /// in main.rs  successfully filters out all invalid patterns anyway.  
     pub fn new(rows: usize, cols: usize, pattern: String) -> Result<Self, BoardError> {
         let colors = pattern.chars().count();
         if rows > MAX_ROWS || cols > MAX_COLS || rows == 0 || cols == 0 {
@@ -214,7 +216,7 @@ impl AntBoard {
         self.board[col][row] = (self.board[col][row] + 1) % self.colors;
         Ok(())
     }
-    /// This adds an ant to the board at the desired location
+    /// This adds an ant to the board at the desired location.
     /// If the location is invalid, the board will respond with an error.
     /// Note: Ants are allowed to occupy the same square. This doesn't cause any
     /// problems, because the ants take turns making their moves. No race conditions
@@ -263,10 +265,14 @@ impl AntBoard {
     }
 
     ///The steps that the ant follows are:
-    /// Move to a new square
-    /// Change direction according to the new square's current color
+    /// Move to a new square.
+    /// Change direction according to the new square's current color.
     /// Cycle the square's color by one phase.
+    /// # Errors:
     /// This function can return an error since it calls other functions that can error.
+    /// It does not cause any errors on its own, but it passes errors through itself
+    /// using the ? operator. NOTE: The 'self.get_rule' error is a BoardError already, 
+    /// but the 'ant.rotate' error is an AntError that gets translated to a BoardError.
     fn ant_move(&mut self, ant: &mut Ant) -> Result<(), BoardError> {
         match ant.direction {
             Direction::Right => ant.col = (ant.col + 1) % self.cols,
@@ -280,11 +286,16 @@ impl AntBoard {
         Ok(())
     }
 
-    /// This function is the main game loop
-    /// If there was more than one ant, it would go through each ant
-    /// Make each of them move according to their current direction, and change the tiles
-    /// Then print out a new iteration of the board to the user.
-    /// It still does that, but now there's only one ant.
+    /// This function is the main game process.
+    /// If there is more than one ant, it will go through each ant,
+    /// make each of them move according to their current direction, and change the tiles.
+    /// Then it will print out a new iteration of the board to the user.
+    /// If there's only one ant, it still does that but with only one. 
+    /// If there aren't any ants, the board remains unchanged. 
+    /// # Errors: 
+    /// This program will return an error if the ant_move function experiences an error.
+    /// This can happen either if there's an invalid color on the board 
+    /// or if an invalid character is passed into the pattern. 
     pub fn step(&mut self) -> Result<(), BoardError> {
         for a in 0..self.ants.len() {
             let mut ant = self.ants[a].clone();
