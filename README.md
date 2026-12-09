@@ -132,9 +132,16 @@ I had a lot of problems wrestling with the borrow checker at first. I'm so used 
 
 Also, at first I wanted to represent the colors of the board using an enum, but when I realized that I'd have to manually go through each step just like the "direction -> direction" logic, I decided against it. So now the colors are just a number that gets matched against.
 
-While there weren't any groundbreaking things I learned while working on this project, I feel a lot more comfortable with Rust now that I've had the opportunity to play around with it like this. I now feel pretty sure that for most purposes, if there's something that I need to get done, I could think of a way to do it in Rust without too much issue. After a while, it started to feel almost intuitive,  
+While there weren't any groundbreaking things I learned while working on this project, I feel a lot more comfortable with Rust now that I've had the opportunity to play around with it like this. I now feel pretty sure that for most purposes, if there's something that I need to get done, I could think of a way to do it in Rust without too much issue.
 
 -----------------------------------------------------
 
+Credit and Contributions
 
+First, the basic structure of BoardError and the Display implementation thereof is derived strongly from the Chomp homework assignment written by Bart Massey. In addition, it was a suggestion from Bart that led me to change my board style so that if an ant would step off the edge, it instead wraps around. I gotta say thank you for that, because the modulo arithmetic to just make the ant snap to the other side of the board is so much easier than the previous "if you just stepped off the board, then the ant becomes None, and you report a special "ant dead" error that the outer loop matches against in order to avoid halting entirely as long as there's at least one ant still alive"... It was a huge hassle, and now I don't have to deal with any of that. 
 
+Next, there's a line of code that was copied from StackOverflow directly, that being lib.rs line 302. I have a comment pointing to the original post right next to that line, but it deserves mentioning here as well. That line blanks out the terminal when the gameloop begins, though it doesn't clear the history or anything, it just posts a lot of empty newlines in order to clear off the text from the setup engine. I found this by searching for "How to clear the terminal in Rust". In particular, the author of that line of code is StackOverflow user 'minghan', though their comment was edited by a user named 'Shepmaster' and I do not know if this edit included the portion that I copied.
+
+No AI was used for this project, neither for the code nor for the ideas nor for the writeup. Everything here, other than that which I have already credited to others, was written by my own keyboard personally. 
+
+This project is released under the Apache 2.0 License, along with the MIT license. If these two licenses are somehow found to be in conflict with each other, I give precedence to the MIT license for all purposes and all individuals. 
