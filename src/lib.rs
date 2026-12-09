@@ -4,12 +4,12 @@
 use std::thread::sleep;
 use std::time::Duration;
 
-const MAX_ROWS: usize = 20;
-const MAX_COLS: usize = 20;
-const MAX_ANTS: usize = 1; //wish i could have managed multi-ant 
+pub const MAX_ROWS: usize = 40;
+pub const MAX_COLS: usize = 40;
+pub const MAX_ANTS: usize = 3;  
 const MAX_COLOR: usize = 7;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub enum Direction {
     Up,
     Left,
@@ -28,7 +28,7 @@ pub enum AntError {
 
 /// Basic Ant type. Each ant keeps track of only its own position and facing.
 /// All the rules of the simulation are kept in the board. 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub struct Ant {
     row: usize,
     col: usize,
@@ -152,10 +152,13 @@ impl std::fmt::Display for BoardError {
 
 /// An Ant Board. 
 /// This is used to run the Langton's Ant simulation. 
-/// While it has the ability to simulate multiple ants, 
-/// the printing function doesn't have a way of representing
-/// more than one ant on a given square, and so I have set
-/// the maximum ant value to 1. 
+/// Note: This board's behavior when multiple ants are present
+/// is dependent on the order in which those ants were added to the board.
+/// The ant added first will follow the rule of the tile as it currently exists
+/// Then the ant added second will follow the rule of the next color in the sequence
+/// This continues for any further ants. This can lead to situations where the same
+/// starting state leads to different patterns, if the ants were placed in a different
+/// order. I consider this to be an intentional part of the code's design.
 #[derive(Debug, Clone)]
 pub struct AntBoard {
     rows: usize,
@@ -297,6 +300,12 @@ impl AntBoard {
         Ok(())
     }
 
+
+    /// This is the core loop of the game. 
+    /// Provided with a number of steps and an interval, it will continue endlessly. 
+    /// # Errors: 
+    /// This will return an error if the step() function returns an error. 
+    /// In particular, it just passes any errors through unchanged using the ? operator.
     pub fn gameloop(&mut self, steps: usize, interval: Duration) -> Result<(), BoardError> {
         //Credit for this line: minghan at https://stackoverflow.com/questions/34837011/
         print!("{}[2J", 27 as char);
@@ -307,6 +316,11 @@ impl AntBoard {
         Ok(())
     }
 
+    /// This is the prettyprinter for the whole grid. 
+    /// This code never returns an error, even if there aren't any ants.
+    /// If there are multiple ants on the same tile
+    /// Then this code will display the arrow corresponding to the one 
+    /// that appears earliest in the list of ants. 
     pub fn print(&self) {
         let mut output = String::from("");
         for r in 0..self.rows {
@@ -334,10 +348,10 @@ impl AntBoard {
                     0 => output.push('⬜'),
                     1 => output.push('⬛'),
                     2 => output.push('🟥'),
-                    6 => output.push('🟨'),
+                    3 => output.push('🟨'),
                     4 => output.push('🟩'),
                     5 => output.push('🟦'),
-                    3 => output.push('🟪'),
+                    6 => output.push('🟪'),
                     _ => todo!(),
                 }
             }
