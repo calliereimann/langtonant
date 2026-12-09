@@ -1,5 +1,5 @@
 use langtonutils::{AntBoard, BoardError, Direction};
-use langtonutils::{MAX_COLS, MAX_ROWS, MAX_ANTS};
+use langtonutils::{MAX_ANTS, MAX_COLS, MAX_ROWS};
 use std::io;
 use std::time::Duration;
 
@@ -114,14 +114,14 @@ fn getdirection() -> Option<Direction> {
     output
 }
 
-fn getant(height:usize, width:usize, count:usize, board: &mut AntBoard) -> bool {
+fn getant(height: usize, width: usize, count: usize, board: &mut AntBoard) -> bool {
     let suffix = match count {
-        1 => "st", 
-        2 => "nd", 
-        3 => "rd", 
-        _ => "th"
+        1 => "st",
+        2 => "nd",
+        3 => "rd",
+        _ => "th",
     };
-    println!("Would you like to place a {}{} ant?", count, suffix); 
+    println!("Would you like to place a {}{} ant?", count, suffix);
     println!("If yes, type 'Y' or 'Yes'. Type anything else to decline.");
     let mut buf = String::from("");
     let size = io::stdin().read_line(&mut buf);
@@ -129,7 +129,7 @@ fn getant(height:usize, width:usize, count:usize, board: &mut AntBoard) -> bool 
         Ok(_s) => (),
         Err(e) => {
             eprintln!("{} \n Invalid input, declining the ant.", e);
-            return false
+            return false;
         }
     }
     buf = buf.trim().to_lowercase().to_string();
@@ -144,10 +144,12 @@ fn getant(height:usize, width:usize, count:usize, board: &mut AntBoard) -> bool 
             println!("Which direction would you like it to face?");
             let dir = getdirection();
             errorhandle(board.add_ant(row, col, dir));
-            return true
-        },
-        _ => { println!("Understood, we won't place an ant."); 
-        return false} 
+            true
+        }
+        _ => {
+            println!("Understood, we won't place an ant.");
+            false
+        }
     }
 }
 
@@ -164,15 +166,15 @@ fn main() {
         Ok(mut board) => {
             for i in 1..=MAX_ANTS {
                 if !getant(height, width, i, &mut board) {
-                    break
+                    break;
                 }
             }
             println!("How many steps of the game do you want?");
-            let cycles = getnumber(100_000); 
+            let cycles = getnumber(100_000);
             println!("Finally, how many milliseconds per game step would you like?");
             println!("(If you put a large number of cycles, I suggest a small number here.)");
             let interval = Duration::from_millis(getnumber(2_000).try_into().unwrap());
-            
+
             errorhandle(board.gameloop(cycles, interval));
         }
     }

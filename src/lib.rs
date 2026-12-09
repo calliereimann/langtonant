@@ -6,7 +6,7 @@ use std::time::Duration;
 
 pub const MAX_ROWS: usize = 40;
 pub const MAX_COLS: usize = 40;
-pub const MAX_ANTS: usize = 3;  
+pub const MAX_ANTS: usize = 3;
 const MAX_COLOR: usize = 7;
 
 #[derive(Debug, Clone, Copy)]
@@ -27,7 +27,7 @@ pub enum AntError {
 }
 
 /// Basic Ant type. Each ant keeps track of only its own position and facing.
-/// All the rules of the simulation are kept in the board. 
+/// All the rules of the simulation are kept in the board.
 #[derive(Debug, Clone, Copy)]
 pub struct Ant {
     row: usize,
@@ -38,9 +38,9 @@ pub struct Ant {
 impl Ant {
     /// This function queries the ant and returns its parameters
     /// It always works, because these parameters always have values.
-    /// This does not panic, and does not return errors. 
+    /// This does not panic, and does not return errors.
     pub fn location(&self) -> (usize, usize, Direction) {
-        (self.row, self.col, self.direction.clone())
+        (self.row, self.col, self.direction)
     }
 
     fn turnclock(&mut self) {
@@ -61,14 +61,14 @@ impl Ant {
         }
     }
 
-    /// This function takes a character as input and uses it 
+    /// This function takes a character as input and uses it
     /// to tell the ant whether to turn clockwise or counterclockwise.
-    /// It also accepts the character 'f' for 'forward', which 
-    /// makes it not rotate at all. 
+    /// It also accepts the character 'f' for 'forward', which
+    /// makes it not rotate at all.
     /// # Errors:
-    /// If a character other than "r, l, f" is submitted, this 
-    /// will return an AntError::InvalidMove. 
-    /// This will never panic. 
+    /// If a character other than "r, l, f" is submitted, this
+    /// will return an AntError::InvalidMove.
+    /// This will never panic.
     pub fn rotate(&mut self, rule: char) -> Result<(), AntError> {
         match rule {
             'r' => self.turnclock(),
@@ -120,7 +120,6 @@ impl From<AntError> for BoardError {
     }
 }
 
-
 /// Attribution: While I did change this significantly,
 /// The basic structure is taken from ChompError by Bart Massey
 impl std::fmt::Display for BoardError {
@@ -136,22 +135,29 @@ impl std::fmt::Display for BoardError {
                 )
             }
             Self::InvalidPattern { patternlength } => {
-                write!(f, "invalid pattern length: {patternlength}: the pattern must be between 1 and {MAX_COLOR} symbols long.")
+                write!(
+                    f,
+                    "invalid pattern length: {patternlength}: the pattern must be between 1 and {MAX_COLOR} symbols long."
+                )
             }
-            Self::ColorBounds { color} => {
-                write!(f, "an error has occurred: attempted to access color index {color} despite being invalid.")
+            Self::ColorBounds { color } => {
+                write!(
+                    f,
+                    "an error has occurred: attempted to access color index {color} despite being invalid."
+                )
             }
-            Self::InvalidInstruction {instruction} => {
-                write!(f, "the character '{instruction}' was given as an instruction. this is not a valid option.")
+            Self::InvalidInstruction { instruction } => {
+                write!(
+                    f,
+                    "the character '{instruction}' was given as an instruction. this is not a valid option."
+                )
             }
         }
     }
 }
 
-
-
-/// An Ant Board. 
-/// This is used to run the Langton's Ant simulation. 
+/// An Ant Board.
+/// This is used to run the Langton's Ant simulation.
 /// Note: This board's behavior when multiple ants are present
 /// is dependent on the order in which those ants were added to the board.
 /// The ant added first will follow the rule of the tile as it currently exists
@@ -170,16 +176,16 @@ pub struct AntBoard {
 }
 
 impl AntBoard {
-    /// Make a new Ant Board, with the given size and pattern. 
-    /// All squares start as white, and will change according to the 
-    /// length of the pattern as the ant moves. 
-    /// 
-    /// # Errors 
-    /// Returns BoardError::InvalidSize if the rows or cols exceed 1..MAX_ROWS 
-    /// and 1..MAX_COLS respectively. Currently, those constants are each equal to 20. 
-    /// Returns BoardError::InvalidPattern if the pattern is too long, or empty. 
+    /// Make a new Ant Board, with the given size and pattern.
+    /// All squares start as white, and will change according to the
+    /// length of the pattern as the ant moves.
+    ///
+    /// # Errors
+    /// Returns BoardError::InvalidSize if the rows or cols exceed 1..MAX_ROWS
+    /// and 1..MAX_COLS respectively. Currently, those constants are each equal to 20.
+    /// Returns BoardError::InvalidPattern if the pattern is too long, or empty.
     /// The current maximum pattern length is 7. NOTE: This function will allow you
-    /// to input invalid patterns! The part of the code that produces an error 
+    /// to input invalid patterns! The part of the code that produces an error
     /// for invalid patterns is inside of Ant::Rotate.
     /// However, it should be the case that the getpattern command
     /// in main.rs  successfully filters out all invalid patterns anyway.  
@@ -271,7 +277,7 @@ impl AntBoard {
     /// # Errors:
     /// This function can return an error since it calls other functions that can error.
     /// It does not cause any errors on its own, but it passes errors through itself
-    /// using the ? operator. NOTE: The 'self.get_rule' error is a BoardError already, 
+    /// using the ? operator. NOTE: The 'self.get_rule' error is a BoardError already,
     /// but the 'ant.rotate' error is an AntError that gets translated to a BoardError.
     fn ant_move(&mut self, ant: &mut Ant) -> Result<(), BoardError> {
         match ant.direction {
@@ -290,15 +296,15 @@ impl AntBoard {
     /// If there is more than one ant, it will go through each ant,
     /// make each of them move according to their current direction, and change the tiles.
     /// Then it will print out a new iteration of the board to the user.
-    /// If there's only one ant, it still does that but with only one. 
-    /// If there aren't any ants, the board remains unchanged. 
-    /// # Errors: 
+    /// If there's only one ant, it still does that but with only one.
+    /// If there aren't any ants, the board remains unchanged.
+    /// # Errors:
     /// This program will return an error if the ant_move function experiences an error.
-    /// This can happen either if there's an invalid color on the board 
-    /// or if an invalid character is passed into the pattern. 
+    /// This can happen either if there's an invalid color on the board
+    /// or if an invalid character is passed into the pattern.
     pub fn step(&mut self) -> Result<(), BoardError> {
         for a in 0..self.ants.len() {
-            let mut ant = self.ants[a].clone();
+            let mut ant = self.ants[a];
             match ant {
                 None => continue,
                 Some(ref mut a) => {
@@ -311,11 +317,10 @@ impl AntBoard {
         Ok(())
     }
 
-
-    /// This is the core loop of the game. 
-    /// Provided with a number of steps and an interval, it will continue endlessly. 
-    /// # Errors: 
-    /// This will return an error if the step() function returns an error. 
+    /// This is the core loop of the game.
+    /// Provided with a number of steps and an interval, it will continue endlessly.
+    /// # Errors:
+    /// This will return an error if the step() function returns an error.
     /// In particular, it just passes any errors through unchanged using the ? operator.
     pub fn gameloop(&mut self, steps: usize, interval: Duration) -> Result<(), BoardError> {
         //Credit for this line: minghan at https://stackoverflow.com/questions/34837011/
@@ -327,11 +332,11 @@ impl AntBoard {
         Ok(())
     }
 
-    /// This is the prettyprinter for the whole grid. 
+    /// This is the prettyprinter for the whole grid.
     /// This code never returns an error, even if there aren't any ants.
     /// If there are multiple ants on the same tile
-    /// Then this code will display the arrow corresponding to the one 
-    /// that appears earliest in the list of ants. 
+    /// Then this code will display the arrow corresponding to the one
+    /// that appears earliest in the list of ants.
     pub fn print(&self) {
         let mut output = String::from("");
         for r in 0..self.rows {
@@ -368,7 +373,7 @@ impl AntBoard {
             }
             output.push('\n');
         }
-        
+
         println!("{}", output);
     }
 }
