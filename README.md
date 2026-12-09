@@ -114,7 +114,7 @@ The maximum value is 2000.
 
 ⬜⬜⬜⬜⬜
 
-
+-
 
 ⬜⬜⬜⬜⬜
 
@@ -126,7 +126,7 @@ The maximum value is 2000.
 
 ⬜⬜⬜⬜⬜
 
-
+-
 
 ⬜⬜⬜⬜⬜
 
@@ -139,7 +139,7 @@ The maximum value is 2000.
 ⬜⬜⬜⬜⬜
 
 
-
+-
 
 
 ⬜⬜⬜⬜⬜
@@ -152,7 +152,7 @@ The maximum value is 2000.
 
 ⬜⬜⬜⬜⬜
 
-
+-
 
 
 ⬜⬜⬜⬜⬜
