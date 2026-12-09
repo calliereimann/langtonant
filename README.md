@@ -14,81 +14,158 @@ Operational Example
 -----------------------------
 (Note: This example was taken before I raised the maximum board size, added the option to add multiple ants, and increased the maximum cycle count to 100_000.)
 
+(Second Note: This apparently looks pretty illegible when read using the .md formatting, since in .md apparently separating two lines of text with a \n does not actually mean "I want these to be on two separate lines when you display it". So, all of the text prompts and responses got balled together into a paragraph chunk, and the langton boards also got messed up. To fix this, I've artificially added extra newlines to make everything look right, but this has made the langton boards look really stretched vertically. Sorry! I don't really have any good ways of fixing that.)  
+
 Welcome to the Langton's Ant simulator. How wide would you like the board to be?
+
 The maximum value is 20.
+
 5
+
 And how tall would you like the board to be?
+
 The maximum value is 20.
+
 5
+
 What movement pattern would you like?
+
 The maximum length is 7.
+
 Accepted characters are: 'R', 'L', and 'F'.
+
 rlf
 
+
+
+⬜⬜⬜⬜⬜ 
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜⬜⬜⬜
-⬜⬜⬜⬜⬜
+
+
 
 This is the board. On what row would you like to place the ant?
+
 (This uses 0-indexing.)
+
 The maximum value is 4.
+
 2
+
 And what column would you like the ant to be?
+
 The maximum value is 4.
+
 2
+
 Which direction would you like it to face?
+
 You may choose 'Right', 'Up', 'Down', or 'Left'.
+
 (This is not case-sensitive.)
+
 (If your input is invalid, it will default to Up.)
+
 up
 
+
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜🔼⬜⬜
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜⬜⬜⬜
+
+
 
 How many steps of the game do you want?
+
 The maximum value is 10000.
+
 5
+
 Finally, how many milliseconds per game step would you like?
+
 (If you put a large number of cycles, I suggest a small number here.)
+
 The maximum value is 2000.
+
 500
 
+
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜▶️ ⬜⬜
-⬜⬜⬜⬜⬜
-⬜⬜⬜⬜⬜
+
 ⬜⬜⬜⬜⬜
 
 ⬜⬜⬜⬜⬜
+
+⬜⬜⬜⬜⬜
+
+
+
+⬜⬜⬜⬜⬜
+
 ⬜⬜⬛🔽⬜
-⬜⬜⬜⬜⬜
-⬜⬜⬜⬜⬜
+
 ⬜⬜⬜⬜⬜
 
 ⬜⬜⬜⬜⬜
+
+⬜⬜⬜⬜⬜
+
+
+
+⬜⬜⬜⬜⬜
+
 ⬜⬜⬛⬛⬜
+
 ⬜⬜⬜◀️ ⬜
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜⬜⬜⬜
 
 
+
+
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜⬛⬛⬜
+
 ⬜⬜🔼⬛⬜
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜⬜⬜⬜
 
 
+
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜◀️ ⬛⬜
+
 ⬜⬜⬛⬛⬜
+
 ⬜⬜⬜⬜⬜
+
 ⬜⬜⬜⬜⬜
+
+
 
 ----------------------------------------------
 Important Note 
